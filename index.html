@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Malla Curricular Trabajo Social</title>
+<style>
+:root {
+  --bg: #fff5f8;
+  --card: #ffffff;
+  --primary: #e88aa3;
+  --secondary: #f3c6d3;
+  --approved: #b8e6c1;
+  --locked: #e0e0e0;
+  --text: #444;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+h1 {
+  text-align: center;
+  padding: 20px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(200px, 1fr));
+  gap: 12px;
+  padding: 20px;
+  overflow-x: auto;
+}
+
+.semester {
+  background: var(--secondary);
+  border-radius: 16px;
+  padding: 10px;
+}
+
+.semester h2 {
+  text-align: center;
+  font-size: 1rem;
+}
+
+.course {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 8px;
+  margin: 6px 0;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.course.approved {
+  background: var(--approved);
+}
+
+.course.locked {
+  background: var(--locked);
+  cursor: not-allowed;
+  position: relative;
+}
+
+.course.locked:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 50%;
+  bottom: 110%;
+  transform: translateX(-50%);
+  background: #333;
+  color: #fff;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  white-space: pre-line;
+  z-index: 10;
+}
+
+.footer {
+  text-align: center;
+  padding: 20px;
+  font-size: 0.8rem;
+}
+</style>
+</head>
+<body>
+
+<h1>🌸 Malla Curricular Interactiva – Trabajo Social</h1>
+
+<div class="grid" id="grid"></div>
+
+<div class="footer">Haz clic en una asignatura para marcarla como aprobada</div>
+
+<script>
+const courses = {
+  'LIC-120': { name: 'Fundamentos epistemológicos de las ciencias sociales', sem: 1 },
+  'CTS-102': { name: 'Procesos psicosociales I', sem: 1 },
+  'CTS-103': { name: 'Antropología sociocultural', sem: 1 },
+  'CTS-107': { name: 'Historia social contemporánea', sem: 1 },
+  'CTS-111': { name: 'Fundamentos del Trabajo Social', sem: 1 },
+  'CTS-106': { name: 'Taller de desarrollo socio-personal', sem: 1 },
+
+  'CTS-205': { name: 'Taller de habilidades profesionales', sem: 2 },
+  'LIC-220': { name: 'Teorías sociales', sem: 2, prereq: ['LIC-120'] },
+  'CTS-203': { name: 'Estado y sociedad', sem: 2 },
+  'CTS-308': { name: 'Estadística social', sem: 2 },
+  'CTS-202': { name: 'Procesos psicosociales II', sem: 2 },
+  'CTS-408': { name: 'Ética profesional del Trabajo Social', sem: 2 },
+
+  'CTS-104': { name: 'Epistemología del Trabajo Social', sem: 3, prereq: ['LIC-220'] },
+  'CTS-310': { name: 'Taller de aproximación a la realidad social', sem: 3, prereq: ['CTS-205'] },
+  'LIC-320': { name: 'Metodología de investigación social I', sem: 3, prereq: ['LIC-120'] },
+  'CTS-309': { name: 'Economía social', sem: 3, prereq: ['CTS-107'] },
+  'CTS-301': { name: 'Teoría y métodos del Trabajo Social I', sem: 3, prereq: ['CTS-111'] },
+
+  'CTS-411': { name: 'Teoría y métodos del Trabajo Social II', sem: 4, prereq: ['CTS-301'] },
+  'LIC-420': { name: 'Metodología de investigación social II', sem: 4, prereq: ['LIC-220','LIC-320'] },
+  'CTS-405': { name: 'Taller de pedagogía social', sem: 4, prereq: ['CTS-310'] },
+  'DER-713': { name: 'Contextos jurídicos de la intervención social', sem: 4 },
+  'CTS-415': { name: 'Estructura y desigualdad social', sem: 4, prereq: ['CTS-309'] },
+
+  'CTS-609': { name: 'Planificación social', sem: 5 },
+  'CTS-507': { name: 'Práctica integrada I', sem: 5, prereq: ['CTS-405','CTS-415','CTS-411','LIC-420','DER-713','CTS-301'] },
+  'LIC-520': { name: 'Políticas públicas', sem: 5, prereq: ['LIC-220'] },
+  'CTS-506': { name: 'Redes sociales e intersectorial', sem: 5, prereq: ['CTS-415'] },
+  'CTS-513': { name: 'Interculturalidad y colectivos sociales', sem: 5 },
+  'CTS-512': { name: 'Intervención social', sem: 5, prereq: ['CTS-411'] },
+
+  'CTS-622': { name: 'Geografía social', sem: 6 },
+  'LIC-620': { name: 'Taller integrado de investigación social', sem: 6, prereq: ['LIC-320','LIC-420'] },
+  'CTS-620': { name: 'Análisis de la cuestión social', sem: 6, prereq: ['CTS-512'] },
+  'CTS-607': { name: 'Práctica integrada II', sem: 6, prereq: ['CTS-507','CTS-512','CTS-513','CTS-609','LIC-520','CTS-506'] },
+  'CTS-621': { name: 'Derechos humanos', sem: 6 },
+  'CTS-619': { name: 'Políticas sociales y gestión social', sem: 6, prereq: ['CTS-609','LIC-520'] },
+
+  'CTS-723': { name: 'Seminario de investigación social I', sem: 7, prereq: ['CTS-619','CTS-607','CTS-620','CTS-621','CTS-622','LIC-620'] },
+  'CTS-722': { name: 'Cambio social y organización civil', sem: 7, prereq: ['CTS-619'] },
+  'LIC-720': { name: 'Proyectos sociales I', sem: 7, prereq: ['LIC-620'] },
+  'CTS-721': { name: 'Electivo de análisis regional I', sem: 7 },
+  'CTS-720': { name: 'Desafíos de la actuación profesional', sem: 7 },
+
+  'CTS-820': { name: 'Electivo de análisis regional II', sem: 8, prereq: ['CTS-721'] },
+  'CTS-814': { name: 'Seminario de investigación social II', sem: 8 },
+  'CTS-821': { name: 'Trabajo Social y mundo laboral', sem: 8 },
+  'LIC-820': { name: 'Proyectos sociales II', sem: 8, prereq: ['LIC-720'] },
+
+  'CTS-917': { name: 'Práctica profesional I', sem: 9, prereq: ['CTS-814','CTS-820','CTS-821','LIC-820'] },
+  'CTS-908': { name: 'Taller de título I', sem: 9, prereq: ['CTS-814','CTS-820','CTS-821','LIC-820'] },
+
+  'CTS-001': { name: 'Práctica profesional II', sem: 10, prereq: ['CTS-917','CTS-908'] },
+  'CTS-008': { name: 'Taller de título II', sem: 10, prereq: ['CTS-917','CTS-908'] }
+};
+
+let approved = JSON.parse(localStorage.getItem('approvedCourses') || '[]');
+
+function isUnlocked(code) {
+  const prereq = courses[code].prereq || [];
+  return prereq.every(p => approved.includes(p));
+}
+
+function render() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+
+  for (let s = 1; s <= 10; s++) {
+    const col = document.createElement('div');
+    col.className = 'semester';
+    col.innerHTML = `<h2>Semestre ${s}</h2>`;
+
+    Object.entries(courses)
+      .filter(([_, c]) => c.sem === s)
+      .forEach(([code, c]) => {
+        const div = document.createElement('div');
+        div.className = 'course';
+        div.textContent = `${c.name} (${code})`;
+
+        const unlocked = isUnlocked(code);
+        if (!unlocked) {
+          div.classList.add('locked');
+          div.dataset.tooltip = 'Faltan:\n' + (c.prereq || []).filter(p => !approved.includes(p)).map(p => courses[p].name).join('\n');
+        }
+
+        if (approved.includes(code)) div.classList.add('approved');
+
+        div.onclick = () => {
+          if (!unlocked) return;
+          if (approved.includes(code)) approved = approved.filter(x => x !== code);
+          else approved.push(code);
+          localStorage.setItem('approvedCourses', JSON.stringify(approved));
+          render();
+        };
+
+        col.appendChild(div);
+      });
+
+    grid.appendChild(col);
+  }
+}
+
+render();
+</script>
+</body>
+</html>
